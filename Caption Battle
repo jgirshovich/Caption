@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caption Battle</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff7ed;color:#1f2937;font-size:20px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:40px;margin:8px 0}h2{font-size:28px;margin:6px 0 12px}
+.card{background:#fff;border:3px solid #f59e0b;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:21px}
+input,textarea{width:100%;font-size:22px;padding:14px;border:2px solid #9ca3af;border-radius:12px}
+button{font-size:23px;font-weight:800;padding:16px 20px;border:0;border-radius:14px;background:#ea580c;color:#fff;width:100%;margin:12px 0;cursor:pointer;min-height:64px}
+button.secondary{background:#2563eb}button.ghost{background:#e5e7eb;color:#111827}
+.big{font-size:30px;font-weight:800}.code{font-size:52px;letter-spacing:6px;font-weight:900;text-align:center}
+.prompt{font-size:30px;font-weight:800;background:#fef3c7;border-radius:14px;padding:18px}
+.captionBtn{background:#fff;color:#111827;border:3px solid #2563eb;text-align:left;font-weight:600}
+.captionBtn.picked{background:#dbeafe;border-color:#1d4ed8}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;background:#fef08a;border:3px solid #ca8a04;color:#111827;padding:16px;border-radius:14px;font-size:21px;font-weight:700;display:none;z-index:9}
+img.photo{width:100%;border-radius:14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:22px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.muted{color:#4b5563}.hidden{display:none}
+</style></head><body><div class="wrap">
+<h1>Caption Battle</h1>
+<p>Write the funniest caption. Vote for your favorite — not your own. Crown the Caption Queen or King!</p>
+<div id="home">
+ <div class="card"><h2>First time? Start here</h2>
+  <p>No game code yet? Create the game first, then share the link.</p>
+  <label>Game title</label><input id="cTitle" value="Family Caption Battle">
+  <label>Your name (you will be host)</label><input id="cHost" placeholder="Example: John">
+  <label>Owner PIN (4 or more characters)</label><input id="cPin" inputmode="numeric" placeholder="Keep this safe">
+  <button type="button" onclick="createGame()">Create my game</button>
+ </div>
+ <div class="card"><h2>Play — if someone gave you a code</h2>
+  <label>Your name</label><input id="pName" placeholder="Example: Paige">
+  <label>Game code</label><input id="pCode" style="text-transform:uppercase" placeholder="6 characters">
+  <button type="button" class="secondary" onclick="joinGame()">Join game</button>
+ </div>
+ <div class="card"><h2>Forgot your game code?</h2>
+  <label>Game title (exactly as created)</label><input id="rTitle">
+  <label>Owner PIN</label><input id="rPin" inputmode="numeric">
+  <button type="button" class="ghost" onclick="recover()">Recover my code</button>
+  <div id="recoverOut" class="big"></div>
+ </div>
+ <div class="card" id="backendCard"><h2>Connect</h2>
+  <label>Backend link (Apps Script /exec)</label><input id="gas" placeholder="Paste once — or open the share link">
+  <button type="button" class="ghost" onclick="saveGas()">Save connection</button>
+ </div>
+</div>
+<div id="game" class="hidden"></div>
+</div><div id="toast"></div>
+<script>
+var GAS='',CODE='',ME='',STATE=null,poll=null;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},4500);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function api(p){if(!GAS){toast('Paste your backend /exec link in Connect first.');return Promise.reject(new Error('no gas'));}
+ return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(p)}).then(function(r){return r.json()});}
+function saveGas(){GAS=document.getElementById('gas').value.trim();localStorage.setItem('cb_gas',GAS);toast('Connection saved.');}
+function saveGasSilent(){var g=document.getElementById('gas').value.trim();if(g){GAS=g;localStorage.setItem('cb_gas',GAS);}}
+function shareLink(){return location.origin+location.pathname+'?gas='+encodeURIComponent(GAS)+'&game='+CODE;}
+function copyShare(){var l=shareLink();if(navigator.clipboard)navigator.clipboard.writeText(l).then(function(){toast('Share link copied! It includes the game code.')});else prompt('Copy this link:',l);}
+function val(id){return document.getElementById(id).value.trim();}
+function enter(code,name){CODE=code.toUpperCase();ME=name;localStorage.setItem('cb_code',CODE);localStorage.setItem('cb_name',ME);
+ document.getElementById('home').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
+ refresh();if(poll)clearInterval(poll);poll=setInterval(refresh,5000);}
+function createGame(){saveGasSilent();
+ api({action:'createGame',title:val('cTitle'),host:val('cHost'),pin:val('cPin')}).then(function(r){
+  if(!r.ok)return toast(r.error);enter(r.code,val('cHost'));toast('Game created! Code: '+r.code);
+ }).catch(function(){toast('Could not reach the backend. Check the /exec link.')});}
+function joinGame(){saveGasSilent();var code=val('pCode').toUpperCase(),name=val('pName');
+ if(!name||!code)return toast('Enter your name and the game code.');
+ api({action:'join',code:code,player:name}).then(function(r){if(!r.ok)return toast(r.error);enter(code,name);STATE=r;render();})
+ .catch(function(){toast('Could not reach the backend.')});}
+function recover(){saveGasSilent();
+ api({action:'recoverCode',title:val('rTitle'),pin:val('rPin')}).then(function(r){
+  document.getElementById('recoverOut').textContent=r.ok?('Your code: '+r.codes.join(', ')):r.error;
+ }).catch(function(){toast('Could not reach the backend.')});}
+function refresh(){if(!CODE)return;api({action:'getState',code:CODE,player:ME}).then(function(r){if(r.ok){STATE=r;render();}}).catch(function(){});}
+function act(p){p.code=CODE;p.player=ME;api(p).then(function(r){if(!r.ok)return toast(r.error);STATE=r;render();}).catch(function(){toast('Network hiccup — try again.')});}
+function submitCaption(){var t=val('capText');if(!t)return toast('Write a caption first.');act({action:'submitCaption',text:t});}
+function vote(id){act({action:'vote',captionId:id});}
+function startRound(photo){act({action:'startRound',photo:photo||null});}
+function advance(){act({action:'advance'});}
+function photoRound(input){var f=input.files[0];if(!f)return;var img=new Image();
+ img.onload=function(){var c=document.createElement('canvas'),max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
+  c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  startRound(c.toDataURL('image/jpeg',0.72));};
+ img.src=URL.createObjectURL(f);}
+function addPrompt(){var pin=prompt('Owner PIN:');if(!pin)return;var pr=prompt('New prompt:');if(!pr)return;
+ api({action:'addPrompt',code:CODE,pin:pin,prompt:pr}).then(function(r){toast(r.ok?'Prompt added! ('+r.customCount+' custom)':r.error);refresh();});}
+function leaderboard(){var rows=Object.keys(STATE.scores).map(function(k){return[k,STATE.scores[k]]}).sort(function(a,b){return b[1]-a[1]});
+ return '<h2>Leaderboard</h2><table>'+rows.map(function(r,i){return '<tr><td>'+(i+1)+'. '+esc(r[0])+'</td><td><b>'+r[1]+'</b></td></tr>'}).join('')+'</table>';}
+function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host),h='';
+ h+='<div class="card"><div class="big">'+esc(s.title)+'</div><div class="code">'+esc(s.code)+'</div>';
+ h+='<p>Players: '+s.players.map(esc).join(', ')+' · Host: '+esc(s.host)+' · You: '+esc(ME)+'</p>';
+ h+='<button type="button" class="secondary" onclick="copyShare()">Copy share link</button></div>';
+ if(s.phase==='lobby'){
+  h+='<div class="card"><h2>Waiting to start</h2><p>Share the link above. Everyone opens it, enters their name, and joins. Best with 3 or more players; works on different phones, even at different times.</p>';
+  if(isHost)h+='<button type="button" onclick="startRound()">Start Round 1</button><label>Or start with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">';
+  else h+='<p class="big">Waiting for '+esc(s.host)+' to start…</p>';
+  h+='</div>';
+ }else{
+  h+='<div class="card"><h2>Round '+s.roundNum+'</h2>';
+  if(s.photo)h+='<img class="photo" src="'+s.photo+'" alt="Caption this photo">';
+  h+='<div class="prompt">'+esc(s.prompt)+'</div>';
+  if(s.phase==='caption'){
+   h+='<p>Captions in: '+(s.submitted.length?s.submitted.map(esc).join(', '):'none yet')+' ('+s.submitted.length+' of '+s.players.length+')</p>';
+   if(s.myCaption)h+='<p class="big">Your caption: “'+esc(s.myCaption)+'”</p><p class="muted">You can replace it below until voting starts. When everyone has submitted, voting opens automatically.</p>';
+   h+='<label>Your caption</label><textarea id="capText" rows="3" maxlength="180" placeholder="Make it funny…"></textarea>';
+   h+='<button type="button" onclick="submitCaption()">'+(s.myCaption?'Replace my caption':'Submit caption')+'</button>';
+   if(isHost)h+='<button type="button" class="ghost" onclick="advance()">Host: start voting now (skip waiting)</button>';
+  }
+  if(s.phase==='vote'){
+   h+='<p class="big">Vote for the funniest — not your own!</p><p>Voted: '+(s.voted.length?s.voted.map(esc).join(', '):'none yet')+'</p>';
+   (s.captions||[]).forEach(function(c){h+='<button type="button" class="captionBtn'+(s.myVote===c.id?' picked':'')+'" onclick="vote(\''+c.id+'\')">“'+esc(c.text)+'”'+(s.myVote===c.id?' ✓ your vote':'')+'</button>';});
+   if(isHost)h+='<button type="button" class="ghost" onclick="advance()">Host: reveal now (skip waiting)</button>';
+  }
+  if(s.phase==='reveal'){
+   h+='<p class="big">The reveal!</p>';
+   (s.captions||[]).slice().sort(function(a,b){return b.votes-a.votes}).forEach(function(c){
+     h+='<div class="prompt" style="margin:10px 0">“'+esc(c.text)+'”<br><span style="font-size:22px">— '+esc(c.author)+' · '+c.votes+' vote'+(c.votes===1?'':'s')+'</span></div>';});
+   if(isHost)h+='<button type="button" onclick="startRound()">Next round</button><label>Or next round with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">';
+   else h+='<p class="big">Waiting for '+esc(s.host)+' to start the next round…</p>';
+  }
+  h+='</div>';
+ }
+ h+='<div class="card">'+leaderboard();
+ h+='<button type="button" class="ghost" onclick="addPrompt()">Add a custom prompt (owner PIN)</button>';
+ h+='<button type="button" class="ghost" onclick="refresh()">Refresh now</button></div>';
+ document.getElementById('game').innerHTML=h;
+}
+(function(){var q=new URLSearchParams(location.search);
+ GAS=q.get('gas')||localStorage.getItem('cb_gas')||'';
+ if(GAS){document.getElementById('gas').value=GAS;localStorage.setItem('cb_gas',GAS);document.getElementById('backendCard').classList.add('hidden');}
+ var code=q.get('game')||'',name=localStorage.getItem('cb_name')||'';
+ if(code)document.getElementById('pCode').value=code.toUpperCase();
+ if(name){document.getElementById('pName').value=name;document.getElementById('cHost').value=name;}
+ if(code&&name&&GAS){api({action:'join',code:code.toUpperCase(),player:name}).then(function(r){if(r.ok){enter(code,name);STATE=r;render();}}).catch(function(){});}
+})();
+</script></body></html>
