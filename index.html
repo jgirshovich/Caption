@@ -4,13 +4,15 @@
 <title>Caption Battle</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#fff7ed;color:#1f2937;font-size:20px;line-height:1.45}
-.wrap{max-width:720px;margin:0 auto;padding:16px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:42px;margin:0}h2{font-size:28px;margin:6px 0 12px}
 .banner{background:linear-gradient(120deg,#ea580c,#db2777 55%,#7c3aed);color:#fff;border-radius:20px;padding:22px 20px;margin:6px 0 4px;box-shadow:0 4px 14px rgba(219,39,119,.35)}
 .banner p{margin:6px 0 0;font-size:21px;font-weight:600}
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:3px solid #f59e0b;border-radius:16px;padding:10px 14px;margin:14px 0}
 .topbar .t{font-weight:800;font-size:21px}
 .topbar .c{font-weight:900;letter-spacing:3px;font-size:24px;color:#db2777}
+.youBar{background:#111827;color:#fff;border-radius:14px;padding:12px 16px;font-size:24px;font-weight:800;margin:10px 0}
+.youBar .hostNote{font-size:19px;font-weight:600;color:#fde68a}
 button.compact{width:auto;margin:0 0 0 auto;padding:12px 18px;min-height:56px;font-size:20px}
 button.copied{background:#16a34a!important}
 details.card summary{font-size:24px;font-weight:800;cursor:pointer;padding:6px 0;list-style:none}
@@ -19,41 +21,63 @@ details.card summary:after{content:'  ▸';color:#db2777}
 details.card[open] summary:after{content:'  ▾'}
 .card{background:#fff;border:3px solid #f59e0b;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 label{display:block;font-weight:700;margin:14px 0 6px;font-size:21px}
-input,textarea{width:100%;font-size:22px;padding:14px;border:2px solid #9ca3af;border-radius:12px}
+input,textarea,select{width:100%;font-size:22px;padding:14px;border:2px solid #9ca3af;border-radius:12px;background:#fff;color:#111827}
 button{font-size:23px;font-weight:800;padding:16px 20px;border:0;border-radius:14px;background:#ea580c;color:#fff;width:100%;margin:12px 0;cursor:pointer;min-height:64px}
 button.secondary{background:#2563eb}button.ghost{background:#e5e7eb;color:#111827}
 .big{font-size:30px;font-weight:800}.code{font-size:52px;letter-spacing:6px;font-weight:900;text-align:center}
-.prompt{font-size:30px;font-weight:800;background:#fef3c7;border-radius:14px;padding:18px}
+.prompt{font-size:30px;font-weight:800;background:#fef3c7;border:3px solid #f59e0b;border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center}
+.prompt .pIcon{flex:0 0 auto;width:64px;height:64px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #f59e0b}
+.prompt .pIcon svg{width:40px;height:40px;stroke:#db2777;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.customTag{display:inline-block;background:#7c3aed;color:#fff;border-radius:999px;padding:4px 14px;font-size:19px;font-weight:800;margin-top:8px}
 .captionBtn{background:#fff;color:#111827;border:3px solid #2563eb;text-align:left;font-weight:600}
 .captionBtn.picked{background:#dbeafe;border-color:#1d4ed8}
-#toast{position:fixed;left:12px;right:12px;bottom:12px;background:#fef08a;border:3px solid #ca8a04;color:#111827;padding:16px;border-radius:14px;font-size:21px;font-weight:700;display:none;z-index:9}
+#toast{position:fixed;left:12px;right:12px;bottom:12px;background:#fef08a;border:3px solid #ca8a04;color:#111827;padding:16px;border-radius:14px;font-size:21px;font-weight:700;display:none;z-index:9;pointer-events:none}
 img.photo{width:100%;border-radius:14px;margin:10px 0}
 table{width:100%;border-collapse:collapse;font-size:22px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-.muted{color:#4b5563}.hidden{display:none}
+.muted{color:#4b5563}.hidden{display:none!important}
 button.danger{background:#b91c1c}
-.playerRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ddd;font-size:23px;font-weight:700}
+.playerRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ddd;font-size:23px;font-weight:700;flex-wrap:wrap}
 .playerRow .nm{flex:1}
 button.removeBtn{width:auto;margin:0;padding:12px 20px;min-height:56px;font-size:21px;background:#b91c1c}
+button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-size:20px}
 .hostTag{background:#fef3c7;border:2px solid #f59e0b;border-radius:999px;padding:4px 14px;font-size:19px}
 #confirmOverlay{position:fixed;inset:0;background:rgba(17,24,39,.65);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 #confirmBox{background:#fff;border-radius:20px;border:4px solid #db2777;max-width:560px;width:100%;padding:24px}
-#confirmBox h2{font-size:32px}
-#confirmBox p{font-size:23px}
+#confirmBox h2{font-size:32px}#confirmBox p{font-size:23px}
+.capLabel{font-size:26px;font-weight:900;color:#9d174d;margin:16px 0 8px}
+#capText{border:4px solid #db2777;background:#fffbeb;font-size:26px;font-weight:600;min-height:120px;border-radius:16px;box-shadow:0 0 0 4px #fce7f3}
+#capText:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 6px #ddd6fe;background:#fff}
+.timerBar{font-size:28px;font-weight:900;text-align:center;background:#111827;color:#fde68a;border-radius:14px;padding:10px;margin:12px 0}
+.queueStatus{background:#ede9fe;border:3px solid #7c3aed;border-radius:14px;padding:12px 16px;font-size:21px;font-weight:700;margin:10px 0}
+.gameRow{border:3px solid #f59e0b;border-radius:16px;padding:14px;margin:12px 0;background:#fffbeb}
+.statusPill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:18px;font-weight:800}
+.statusOpen{background:#dcfce7;border:2px solid #16a34a}.statusClosed{background:#fee2e2;border:2px solid #b91c1c}
 </style></head><body><div class="wrap">
 <div class="banner"><h1>✦ Caption Battle ✦</h1>
 <p>Write the funniest caption. Vote for your favorite — not your own. Crown the Caption Queen or King!</p></div>
+
 <div id="home">
  <div class="card"><h2>First time? Start here</h2>
-  <p>No game code yet? Create the game first, then share the link.</p>
+  <p>No game code yet? Create the game first, then share the link. You are the host <b>and</b> a player — the game runs itself round to round.</p>
   <label>Game title</label><input id="cTitle" value="Family Caption Battle">
-  <label>Your name (you will be host)</label><input id="cHost" placeholder="Example: John">
+  <label>Your name (host + player)</label><input id="cHost" placeholder="Example: John">
   <label>Owner PIN (4 or more characters)</label><input id="cPin" inputmode="numeric" placeholder="Keep this safe">
+  <label>Theme</label><select id="cTheme"></select>
+  <label>How many rounds?</label><select id="cRounds"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
+  <label>Round timer</label><select id="cTimer"><option value="0" selected>No timer (relaxed)</option><option value="60">60 seconds to caption</option><option value="90">90 seconds to caption</option><option value="120">2 minutes to caption</option></select>
+  <label><input type="checkbox" id="cAuto" checked style="width:auto"> Auto-start next round after reveal (15 seconds)</label>
   <button type="button" onclick="createGame()">Create my game</button>
  </div>
  <div class="card"><h2>Play — if someone gave you a code</h2>
   <label>Your name</label><input id="pName" placeholder="Example: Paige">
   <label>Game code</label><input id="pCode" style="text-transform:uppercase" placeholder="6 characters">
   <button type="button" class="secondary" onclick="joinGame()">Join game</button>
+ </div>
+ <div class="card"><h2>Manage my games</h2>
+  <p>Enter your owner PIN to see every game you created with it — open or close, reset, remove players, delete, or jump in.</p>
+  <label>Owner PIN</label><input id="mPin" inputmode="numeric">
+  <button type="button" class="ghost" onclick="listMyGames()">Show my games</button>
+  <div id="myGames"></div>
  </div>
  <div class="card"><h2>Forgot your game code?</h2>
   <label>Game title (exactly as created)</label><input id="rTitle">
@@ -66,7 +90,94 @@ button.removeBtn{width:auto;margin:0;padding:12px 20px;min-height:56px;font-size
   <button type="button" class="ghost" onclick="saveGas()">Save connection</button>
  </div>
 </div>
-<div id="game" class="hidden"></div>
+
+<div id="game" class="hidden">
+ <div class="topbar"><span class="t" id="gTitle"></span><span class="c" id="gCode"></span>
+  <button type="button" class="secondary compact" onclick="copyShare(this)">Copy share link</button></div>
+ <div class="youBar" id="youBar"></div>
+
+ <div class="card hidden" id="removedCard">
+  <h2 id="removedTitle"></h2><p class="big" id="removedText"></p>
+  <button type="button" id="rejoinBtn" class="hidden" onclick="rejoin()">Join this game</button>
+  <button type="button" class="ghost" onclick="backHome()">Back to home screen</button>
+ </div>
+
+ <div class="card hidden" id="lobbyCard">
+  <h2>Waiting to start</h2>
+  <p id="lobbyInfo"></p>
+  <p>Share the link above. Everyone opens it, enters their name, and joins. Best with 3 or more players. <b>While you wait, add your own custom prompts below</b> — they will appear in upcoming rounds.</p>
+  <div id="lobbyHost">
+   <button type="button" onclick="startRound()">Start Round 1</button>
+   <label>Or start with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">
+  </div>
+  <p class="big hidden" id="lobbyWait"></p>
+ </div>
+
+ <div class="card hidden" id="roundCard">
+  <h2 id="roundTitle"></h2>
+  <div class="timerBar hidden" id="timerBar"></div>
+  <img class="photo hidden" id="roundPhoto" alt="Caption this photo">
+  <div class="prompt" id="promptBox"><span class="pIcon" id="promptIcon"></span><span><span id="promptText"></span><br><span class="customTag hidden" id="customTag"></span></span></div>
+
+  <div id="captionSection" class="hidden">
+   <p id="capStatus"></p>
+   <p class="big hidden" id="myCaptionShown"></p>
+   <div class="capLabel" id="capLabel">Your caption</div>
+   <textarea id="capText" rows="3" maxlength="180" autocomplete="off" placeholder="Tap here and type your funniest caption…"></textarea>
+   <p class="muted">Take your time — this box is never redrawn while you type.</p>
+   <button type="button" id="submitCapBtn" onclick="submitCaption()">Submit caption</button>
+   <button type="button" class="ghost hidden" id="hostVoteBtn" onclick="advance()">Host: start voting now (skip waiting)</button>
+  </div>
+
+  <div id="voteSection" class="hidden">
+   <p class="big">Vote for the funniest — not your own!</p>
+   <p id="voteStatus"></p>
+   <div id="voteList"></div>
+   <button type="button" class="ghost hidden" id="hostRevealBtn" onclick="advance()">Host: reveal now (skip waiting)</button>
+  </div>
+
+  <div id="revealSection" class="hidden">
+   <p class="big" id="revealTitle">The reveal!</p>
+   <div id="revealList"></div>
+   <p class="big hidden" id="revealWait"></p>
+   <div id="revealHost" class="hidden">
+    <button type="button" id="nextRoundBtn" onclick="startRound()">Next round</button>
+    <label>Or next round with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">
+   </div>
+  </div>
+ </div>
+
+ <div class="card" id="queueCard">
+  <h2>Add your own prompt</h2>
+  <div class="queueStatus" id="queueStatus"></div>
+  <p>Draft it here any time — even mid-round — without disturbing the game. When you tap Queue, it joins the line for an upcoming round. Players will see it was your custom prompt, and you earn <b>+25 bonus points</b> when it is played.</p>
+  <label>Your prompt</label>
+  <textarea id="qText" rows="2" maxlength="220" placeholder="Example: The cat is judging my life choices. Caption it."></textarea>
+  <label>Add a photo (optional)</label>
+  <input type="file" id="qPhoto" accept="image/*">
+  <button type="button" class="secondary" onclick="queuePrompt()">Queue my prompt for an upcoming round</button>
+ </div>
+
+ <details class="card" id="moreBox"><summary>Leaderboard &amp; more</summary>
+  <p id="moreInfo"></p>
+  <div id="leaderboardBox"></div>
+  <div id="hostControls" class="hidden">
+   <h2>Host controls</h2>
+   <p class="muted">The game advances by itself — these are for emergencies and setup. You play like everyone else.</p>
+   <div id="hostPlayers"></div>
+   <label>Theme</label><select id="sTheme"></select>
+   <label>Total rounds</label><select id="sRounds"><option>3</option><option>5</option><option>7</option><option>10</option></select>
+   <label>Round timer</label><select id="sTimer"><option value="0">No timer (relaxed)</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select>
+   <label><input type="checkbox" id="sAuto" style="width:auto"> Auto-start next round after reveal</label>
+   <button type="button" class="ghost" onclick="saveSettings()">Save settings</button>
+   <button type="button" class="ghost" id="statusBtn" onclick="toggleStatus()"></button>
+   <button type="button" class="danger" onclick="startOver()">Start game over (reset scores)</button>
+  </div>
+  <button type="button" class="ghost" onclick="addPrompt()">Add a prompt to the pool (owner PIN)</button>
+  <button type="button" class="ghost" onclick="refresh()">Refresh now</button>
+  <button type="button" class="ghost" onclick="backHome()">Leave game (back to home)</button>
+ </details>
+</div>
 </div><div id="toast"></div>
 <div id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
  <div id="confirmBox"><h2 id="confirmTitle">Are you sure?</h2>
@@ -76,176 +187,271 @@ button.removeBtn{width:auto;margin:0;padding:12px 20px;min-height:56px;font-size
  </div>
 </div>
 <script>
-var GAS='',CODE='',ME='',STATE=null,poll=null,DRAFT='',DRAFT_ROUND=-1,DETAILS_OPEN=false;
-function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},4500);}
+var GAS='',CODE='',ME='',STATE=null,poll=null,tick=null,MANAGE_PIN='',MY_GAMES=[],LAST_SIG='',LAST_ROUND=-1,DEADLINE=null,CLOCK_SKEW=0;
+var THEME_LIST=[['mixed','Mixed bag (a little of everything)'],['family','Family'],['teen','Teen'],['adult','Adult (tasteful)'],['personal','Personal interactions'],['roleplay','Role playing'],['school','School'],['college','College'],['adultlife','Adult life'],['cooking','Cooking'],['bodily','Bodily functions (tasteful)'],['lifeskills','Life skills'],['cats','Cats & pets'],['shopping','Shopping'],['social','Social media'],['pop','Pop star concert'],['magical','Magical kingdom']];
+var ICONS={
+cat:'<circle cx="12" cy="13" r="6"/><path d="M7 9 L5 4 L10 7 M17 9 L19 4 L14 7 M9 13 h.1 M15 13 h.1 M10 17 q2 1.5 4 0"/>',
+cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4 h2 l2.5 11 h10 L20 8 H7"/>',
+shoe:'<path d="M3 17 q6 0 9-3 l3-4 2 2 q4 1 4 5 z M3 17 v3 h18 v-3"/>',
+phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18 h2"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11 a6 6 0 0 0 12 0 M12 17 v4 M8 21 h8"/>',
+castle:'<path d="M5 21 V9 h3 V5 h3 v4 h2 V5 h3 v4 h3 v12 z M10 21 v-5 a2 2 0 0 1 4 0 v5"/>',
+home:'<path d="M4 11 L12 4 l8 7 M6 10 v10 h12 V10"/>',
+chat:'<path d="M4 5 h16 v11 H9 l-5 4 z"/>',
+mask:'<path d="M4 8 q8-4 16 0 q0 8-8 9 q-8-1-8-9 M8 11 h.1 M16 11 h.1"/>',
+book:'<path d="M5 4 h13 v16 H5 z M5 4 v16 M9 8 h6"/>',
+cap:'<path d="M2 10 L12 5 l10 5-10 5 z M6 12 v5 q6 3 12 0 v-5"/>',
+briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8 V5 h6 v3 M3 13 h18"/>',
+chef:'<path d="M7 13 a4 4 0 1 1 2-7 a5 5 0 0 1 6 0 a4 4 0 1 1 2 7 v7 H7 z"/>',
+wind:'<path d="M3 8 h11 a3 3 0 1 0-3-3 M3 13 h15 a3 3 0 1 1-3 3 M3 18 h8"/>',
+tool:'<path d="M14 5 a5 5 0 0 0-6 6 L4 15 l5 5 4-4 a5 5 0 0 0 6-6 l-4 4-3-1-1-3 z"/>',
+star:'<path d="M12 3 l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'};
+function iconFor(prompt,themeIcon){
+ var p=(prompt||'').toLowerCase();
+ if(/shoe/.test(p))return ICONS.shoe;
+ if(/cat|dog|puppy|pet|goldfish|parrot|squirrel/.test(p))return ICONS.cat;
+ if(/cart|shop|sale|shipping|package|candle|fitting/.test(p))return ICONS.cart;
+ if(/phone|text|selfie|emoji|group chat|video call|autocorrect/.test(p))return ICONS.phone;
+ if(/concert|song|singer|dance|ticket|encore|lyric/.test(p))return ICONS.mic;
+ if(/castle|magical|fairy|dragon|royal|wizard|knight|quest/.test(p))return ICONS.castle;
+ if(/cook|recipe|cake|pasta|dinner|garlic|kitchen/.test(p))return ICONS.chef;
+ return ICONS[themeIcon]||ICONS.star;
+}
+function $(id){return document.getElementById(id);}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},4500);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
 function api(p){if(!GAS){toast('Paste your backend /exec link in Connect first.');return Promise.reject(new Error('no gas'));}
  return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(p)}).then(function(r){return r.json()});}
-function saveGas(){GAS=document.getElementById('gas').value.trim();localStorage.setItem('cb_gas',GAS);toast('Connection saved.');}
-function saveGasSilent(){var g=document.getElementById('gas').value.trim();if(g){GAS=g;localStorage.setItem('cb_gas',GAS);}}
+function saveGas(){GAS=$('gas').value.trim();localStorage.setItem('cb_gas',GAS);toast('Connection saved.');}
+function saveGasSilent(){var g=$('gas').value.trim();if(g){GAS=g;localStorage.setItem('cb_gas',GAS);}}
 function shareLink(){return location.origin+location.pathname+'?gas='+encodeURIComponent(GAS)+'&game='+CODE;}
 function copyShare(btn){var l=shareLink();
- function done(){toast('Link copied ✓ — it includes the game code. Paste it in a text to invite players.');
+ function done(){toast('Link copied ✓ — it includes the game code.');
   if(btn){var old=btn.textContent;btn.textContent='Link copied ✓';btn.classList.add('copied');
    setTimeout(function(){btn.textContent=old;btn.classList.remove('copied');},2500);}}
  function fallback(){var ta=document.createElement('textarea');ta.value=l;ta.style.position='fixed';ta.style.opacity='0';
-  document.body.appendChild(ta);ta.focus();ta.select();
+  document.body.appendChild(ta);ta.select();
   var ok=false;try{ok=document.execCommand('copy');}catch(e){}
-  document.body.removeChild(ta);
-  if(ok)done();else prompt('Copy this link:',l);}
- if(navigator.clipboard&&navigator.clipboard.writeText)
-  navigator.clipboard.writeText(l).then(done).catch(fallback);
+  document.body.removeChild(ta);if(ok)done();else prompt('Copy this link:',l);}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(done).catch(fallback);
  else fallback();}
-function val(id){return document.getElementById(id).value.trim();}
+function val(id){return $(id).value.trim();}
+function fillThemes(sel){sel.innerHTML=THEME_LIST.map(function(t){return '<option value="'+t[0]+'">'+esc(t[1])+'</option>';}).join('');}
 function enter(code,name){CODE=code.toUpperCase();ME=name;localStorage.setItem('cb_code',CODE);localStorage.setItem('cb_name',ME);
- document.getElementById('home').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
- refresh();if(poll)clearInterval(poll);poll=setInterval(refresh,5000);}
+ LAST_SIG='';LAST_ROUND=-1;
+ $('home').classList.add('hidden');$('game').classList.remove('hidden');
+ refresh();if(poll)clearInterval(poll);poll=setInterval(refresh,5000);
+ if(tick)clearInterval(tick);tick=setInterval(updateTimer,1000);}
 function createGame(){saveGasSilent();
- api({action:'createGame',title:val('cTitle'),host:val('cHost'),pin:val('cPin')}).then(function(r){
-  if(!r.ok)return toast(r.error);enter(r.code,val('cHost'));toast('Game created! Code: '+r.code);
- }).catch(function(){toast('Could not reach the backend. Check the /exec link.')});}
+ api({action:'createGame',title:val('cTitle'),host:val('cHost'),pin:val('cPin'),
+  theme:$('cTheme').value,totalRounds:$('cRounds').value,timerSec:$('cTimer').value,autoNext:$('cAuto').checked})
+ .then(function(r){if(!r.ok)return toast(r.error);enter(r.code,val('cHost'));toast('Game created! Code: '+r.code);})
+ .catch(function(){toast('Could not reach the backend. Check the /exec link.')});}
 function joinGame(){saveGasSilent();var code=val('pCode').toUpperCase(),name=val('pName');
  if(!name||!code)return toast('Enter your name and the game code.');
  api({action:'join',code:code,player:name}).then(function(r){if(!r.ok)return toast(r.error);enter(code,name);STATE=r;render();})
  .catch(function(){toast('Could not reach the backend.')});}
 function recover(){saveGasSilent();
  api({action:'recoverCode',title:val('rTitle'),pin:val('rPin')}).then(function(r){
-  document.getElementById('recoverOut').textContent=r.ok?('Your code: '+r.codes.join(', ')):r.error;
- }).catch(function(){toast('Could not reach the backend.')});}
+  $('recoverOut').textContent=r.ok?('Your code: '+r.codes.join(', ')):r.error;})
+ .catch(function(){toast('Could not reach the backend.')});}
 function refresh(){if(!CODE)return;api({action:'getState',code:CODE,player:ME}).then(function(r){if(r.ok){STATE=r;render();}}).catch(function(){});}
 function act(p,msg){p.code=CODE;p.player=ME;api(p).then(function(r){if(!r.ok)return toast(r.error);STATE=r;render();if(msg||r.message)toast(msg||r.message);}).catch(function(){toast('Network hiccup — try again.')});}
 var PENDING_CONFIRM=null;
 function openConfirm(title,text,yesLabel,fn){
- document.getElementById('confirmTitle').textContent=title;
- document.getElementById('confirmText').textContent=text;
- var y=document.getElementById('confirmYes');y.textContent=yesLabel;
- PENDING_CONFIRM=fn;
- document.getElementById('confirmOverlay').style.display='flex';
- y.focus();}
-function closeConfirm(){PENDING_CONFIRM=null;document.getElementById('confirmOverlay').style.display='none';}
+ $('confirmTitle').textContent=title;$('confirmText').textContent=text;
+ $('confirmYes').textContent=yesLabel;PENDING_CONFIRM=fn;
+ $('confirmOverlay').style.display='flex';}
+function closeConfirm(){PENDING_CONFIRM=null;$('confirmOverlay').style.display='none';}
 function confirmYes(){var fn=PENDING_CONFIRM;closeConfirm();if(fn)fn();}
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeConfirm();});
 function removePlayer(i){if(!STATE)return;var name=STATE.players[i];if(!name)return;
- openConfirm('Remove '+name+'?',
-  name+' will be taken out of this game. Their caption and vote in the current round will be removed, and their score will come off the leaderboard. They cannot rejoin with the same name unless you start the game over.',
-  'Yes, remove '+name,
-  function(){act({action:'removePlayer',target:name});});}
+ openConfirm('Remove '+name+'?',name+' will be taken out of this game. Their caption and vote in the current round will be removed, and their score will come off the leaderboard.',
+  'Yes, remove '+name,function(){act({action:'removePlayer',target:name});});}
 function startOver(){
- openConfirm('Start the game over?',
-  'All scores go back to 0 and the current round is cleared. The same players, game code, share link, and custom prompts are kept. Anyone removed earlier can join again.',
-  'Yes, start over',
-  function(){DRAFT='';act({action:'startOver'});});}
-function backHome(){if(poll)clearInterval(poll);poll=null;CODE='';ME='';STATE=null;
+ openConfirm('Start the game over?','All scores go back to 0 and the current round is cleared. Same players, code, link, settings, and queued custom prompts are kept.',
+  'Yes, start over',function(){$('capText').value='';act({action:'startOver'});});}
+function backHome(){if(poll)clearInterval(poll);if(tick)clearInterval(tick);poll=null;tick=null;CODE='';ME='';STATE=null;
  localStorage.removeItem('cb_code');localStorage.removeItem('cb_name');
- document.getElementById('game').classList.add('hidden');
- document.getElementById('game').innerHTML='';
- document.getElementById('home').classList.remove('hidden');}
+ $('game').classList.add('hidden');$('home').classList.remove('hidden');}
 function rejoin(){api({action:'join',code:CODE,player:ME}).then(function(r){
  if(!r.ok)return toast(r.error);STATE=r;render();toast('You are back in the game!');})
  .catch(function(){toast('Network hiccup — try again.')});}
-function saveDraft(el){DRAFT=el.value;DRAFT_ROUND=STATE?STATE.roundNum:-1;}
-function submitCaption(){var t=val('capText');if(!t)return toast('Write a caption first.');DRAFT='';act({action:'submitCaption',text:t});}
+function submitCaption(){var t=$('capText').value.trim();if(!t)return toast('Write a caption first.');
+ act({action:'submitCaption',text:t},'Caption submitted! Voting opens automatically when everyone is in.');}
 function vote(id){act({action:'vote',captionId:id});}
 function startRound(photo){act({action:'startRound',photo:photo||null});}
 function advance(){act({action:'advance'});}
-function photoRound(input){var f=input.files[0];if(!f)return;var img=new Image();
+function compressPhoto(file,cb){var img=new Image();
  img.onload=function(){var c=document.createElement('canvas'),max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
   c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  startRound(c.toDataURL('image/jpeg',0.72));};
- img.src=URL.createObjectURL(f);}
-function addPrompt(){var pin=prompt('Owner PIN:');if(!pin)return;var pr=prompt('New prompt:');if(!pr)return;
- api({action:'addPrompt',code:CODE,pin:pin,prompt:pr}).then(function(r){toast(r.ok?'Prompt added! ('+r.customCount+' custom)':r.error);refresh();});}
-function leaderboard(){var rows=Object.keys(STATE.scores).map(function(k){return[k,STATE.scores[k]]}).sort(function(a,b){return b[1]-a[1]});
- return '<h2>Leaderboard</h2><table>'+rows.map(function(r,i){return '<tr><td>'+(i+1)+'. '+esc(r[0])+'</td><td><b>'+r[1]+'</b></td></tr>'}).join('')+'</table>';}
-function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host),h='';
- if(s.removed||(ME&&s.players.indexOf(ME)<0)){
-   // Preserve an in-progress caption across auto-refresh re-renders.
- var capEl=document.getElementById('capText');
- var wasFocused=!!(capEl&&document.activeElement===capEl);
- var selStart=capEl?capEl.selectionStart:null,selEnd=capEl?capEl.selectionEnd:null;
- if(capEl&&capEl.value){DRAFT=capEl.value;DRAFT_ROUND=s.roundNum;}
- if(DRAFT_ROUND!==s.roundNum)DRAFT=''; // new round: old draft is done
- var det=document.getElementById('moreBox');if(det)DETAILS_OPEN=det.open;
- // While typing in the caption box (same round, still caption phase),
- // never rebuild the page — only update the "captions in" line.
- if(wasFocused&&s.phase==='caption'&&capEl){
-   var st=document.getElementById('capStatus');
-   if(st)st.textContent='Captions in: '+(s.submitted.length?s.submitted.join(', '):'none yet')+' ('+s.submitted.length+' of '+s.players.length+')';
-   return;
- }
- h+='<div class="topbar"><span class="t">'+esc(s.title)+'</span><span class="c">'+esc(s.code)+'</span></div>';
-   if(s.removed){
-     h+='<div class="card"><h2>You were removed from this game</h2>';
-     h+='<p class="big">Hi '+esc(ME)+' — the host ('+esc(s.host)+') removed you from this Caption Battle game.</p>';
-     h+='<p>If that was a mistake, ask the host to start the game over, then open the share link again to rejoin.</p>';
-   }else{
-     h+='<div class="card"><h2>You are not in this game yet</h2>';
-     h+='<p class="big">Hi '+esc(ME)+' — tap below to join as '+esc(ME)+'.</p>';
-     h+='<button type="button" onclick="rejoin()">Join this game</button>';
-   }
-   h+='<button type="button" class="ghost" onclick="backHome()">Back to home screen</button></div>';
-   document.getElementById('game').innerHTML=h;return;
- }
- h+='<div class="topbar"><span class="t">'+esc(s.title)+'</span><span class="c">'+esc(s.code)+'</span>';
- h+='<button type="button" class="secondary compact" onclick="copyShare(this)">Copy share link</button></div>';
- if(s.phase==='lobby'){
-  h+='<div class="card"><h2>Waiting to start</h2><p>Players: '+s.players.map(esc).join(', ')+' · Host: '+esc(s.host)+' · You: '+esc(ME)+'</p><p>Share the link above. Everyone opens it, enters their name, and joins. Best with 3 or more players; works on different phones, even at different times.</p>';
-  if(isHost)h+='<button type="button" onclick="startRound()">Start Round 1</button><label>Or start with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">';
-  else h+='<p class="big">Waiting for '+esc(s.host)+' to start…</p>';
-  h+='</div>';
- }else{
-  h+='<div class="card"><h2>Round '+s.roundNum+'</h2>';
-  if(s.photo)h+='<img class="photo" src="'+s.photo+'" alt="Caption this photo">';
-  h+='<div class="prompt">'+esc(s.prompt)+'</div>';
-  if(s.phase==='caption'){
-   h+='<p id="capStatus">Captions in: '+(s.submitted.length?s.submitted.map(esc).join(', '):'none yet')+' ('+s.submitted.length+' of '+s.players.length+')</p>';
-   if(s.myCaption)h+='<p class="big">Your caption: “'+esc(s.myCaption)+'”</p><p class="muted">You can replace it below until voting starts. When everyone has submitted, voting opens automatically.</p>';
-   h+='<label>Your caption</label><textarea id="capText" rows="3" maxlength="180" autocomplete="off" placeholder="Make it funny…" oninput="saveDraft(this)">'+esc(DRAFT)+'</textarea>';
-   h+='<p class="muted">Take your time — the page will not erase what you type.</p>';
-   h+='<button type="button" onclick="submitCaption()">'+(s.myCaption?'Replace my caption':'Submit caption')+'</button>';
-   if(isHost)h+='<button type="button" class="ghost" onclick="advance()">Host: start voting now (skip waiting)</button>';
-  }
-  if(s.phase==='vote'){
-   h+='<p class="big">Vote for the funniest — not your own!</p><p>Voted: '+(s.voted.length?s.voted.map(esc).join(', '):'none yet')+'</p>';
-   (s.captions||[]).forEach(function(c){h+='<button type="button" class="captionBtn'+(s.myVote===c.id?' picked':'')+'" onclick="vote(\''+c.id+'\')">“'+esc(c.text)+'”'+(s.myVote===c.id?' ✓ your vote':'')+'</button>';});
-   if(isHost)h+='<button type="button" class="ghost" onclick="advance()">Host: reveal now (skip waiting)</button>';
-  }
-  if(s.phase==='reveal'){
-   h+='<p class="big">The reveal!</p>';
-   (s.captions||[]).slice().sort(function(a,b){return b.votes-a.votes}).forEach(function(c){
-     h+='<div class="prompt" style="margin:10px 0">“'+esc(c.text)+'”<br><span style="font-size:22px">— '+esc(c.author)+' · '+c.votes+' vote'+(c.votes===1?'':'s')+'</span></div>';});
-   if(isHost)h+='<button type="button" onclick="startRound()">Next round</button><label>Or next round with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">';
-   else h+='<p class="big">Waiting for '+esc(s.host)+' to start the next round…</p>';
-  }
-  h+='</div>';
- }
- h+='<details class="card" id="moreBox"'+(DETAILS_OPEN?' open':'')+'><summary>Leaderboard &amp; more</summary>';
- h+='<p>Players: '+s.players.map(esc).join(', ')+' · Host: '+esc(s.host)+' · You: '+esc(ME)+' · Code: '+esc(s.code)+'</p>';
- h+=leaderboard();
- if(isHost){
-  h+='<h2>Host controls</h2><p class="muted">Only you (the host) see these. Each one asks you to confirm first.</p>';
-  s.players.forEach(function(pl,i){
-   h+='<div class="playerRow"><span class="nm">'+esc(pl)+'</span>';
-   if(pl===s.host)h+='<span class="hostTag">Host</span>';
-   else h+='<button type="button" class="removeBtn" onclick="removePlayer('+i+')">Remove</button>';
-   h+='</div>';});
-  h+='<button type="button" class="danger" onclick="startOver()">Start game over (reset scores)</button>';
- }
- h+='<button type="button" class="ghost" onclick="addPrompt()">Add a custom prompt (owner PIN)</button>';
- h+='<button type="button" class="ghost" onclick="refresh()">Refresh now</button></details>';
- document.getElementById('game').innerHTML=h;
- // Restore focus + cursor if a re-render happened while typing.
- if(wasFocused&&s.phase==='caption'){
-   var n=document.getElementById('capText');
-   if(n){n.focus();try{n.setSelectionRange(selStart,selEnd);}catch(e){}}
- }
+  cb(c.toDataURL('image/jpeg',0.72));};
+ img.src=URL.createObjectURL(file);}
+function photoRound(input){var f=input.files[0];if(!f)return;compressPhoto(f,function(d){startRound(d);});input.value='';}
+function queuePrompt(){
+ var text=$('qText').value.trim(),f=$('qPhoto').files[0];
+ if(!text&&!f)return toast('Write a prompt or add a photo first.');
+ function send(photo){act({action:'queuePrompt',prompt:text,photo:photo||null});
+  $('qText').value='';$('qPhoto').value='';}
+ if(f)compressPhoto(f,send);else send(null);}
+function addPrompt(){var pin=prompt('Owner PIN:');if(!pin)return;var pr=prompt('New prompt for the pool:');if(!pr)return;
+ api({action:'addPrompt',code:CODE,pin:pin,prompt:pr}).then(function(r){toast(r.ok?'Prompt added to pool!':r.error);refresh();});}
+function saveSettings(){act({action:'updateSettings',theme:$('sTheme').value,totalRounds:$('sRounds').value,
+ timerSec:$('sTimer').value,autoNext:$('sAuto').checked});}
+function toggleStatus(){if(!STATE)return;
+ act({action:'setStatus',status:STATE.status==='closed'?'open':'closed'});}
+/* ---- Manage my games ---- */
+function listMyGames(){saveGasSilent();MANAGE_PIN=val('mPin');
+ if(!MANAGE_PIN)return toast('Enter your owner PIN.');
+ api({action:'listMyGames',pin:MANAGE_PIN}).then(function(r){
+  if(!r.ok)return toast(r.error);MY_GAMES=r.games;renderMyGames();
+  if(!r.games.length)toast('No games found for that PIN.');
+ }).catch(function(){toast('Could not reach the backend.')});}
+function renderMyGames(){
+ $('myGames').innerHTML=MY_GAMES.map(function(g,i){
+  var pill=g.status==='closed'?'<span class="statusPill statusClosed">Closed</span>':'<span class="statusPill statusOpen">Open</span>';
+  var h='<div class="gameRow"><div class="big">'+esc(g.title)+' · '+esc(g.code)+' '+pill+'</div>';
+  h+='<p>Host: '+esc(g.host)+' · Players: '+g.playerCount+' ('+g.players.map(esc).join(', ')+')<br>';
+  h+='Round '+g.roundNum+' of '+g.totalRounds+' · '+esc(g.phase)+'</p>';
+  h+='<button type="button" class="secondary smallBtn" onclick="goGame('+i+')">Go to game</button>';
+  h+='<button type="button" class="ghost smallBtn" onclick="manageStatus('+i+')">'+(g.status==='closed'?'Open game':'Close game')+'</button>';
+  h+='<button type="button" class="ghost smallBtn" onclick="manageReset('+i+')">Reset game</button>';
+  h+='<button type="button" class="danger smallBtn" onclick="manageDelete('+i+')">Delete game</button>';
+  g.players.forEach(function(pl,j){if(pl!==g.host)
+   h+='<div class="playerRow"><span class="nm">'+esc(pl)+'</span><button type="button" class="removeBtn" onclick="manageRemove('+i+','+j+')">Remove</button></div>';});
+  return h+'</div>';}).join('')||'<p class="muted">No games for that PIN.</p>';}
+function manageCall(p,msg){api(p).then(function(r){
+ if(!r.ok)return toast(r.error);toast(msg||r.message||'Done.');listMyGames();
+ }).catch(function(){toast('Network hiccup — try again.')});}
+function goGame(i){var g=MY_GAMES[i];var name=val('pName')||val('cHost')||g.host;
+ api({action:'join',code:g.code,player:name}).then(function(r){
+  if(!r.ok)return toast(r.error);enter(g.code,name);STATE=r;render();});}
+function manageStatus(i){var g=MY_GAMES[i];
+ manageCall({action:'setStatus',code:g.code,pin:MANAGE_PIN,status:g.status==='closed'?'open':'closed'});}
+function manageReset(i){var g=MY_GAMES[i];
+ openConfirm('Reset '+g.title+'?','Scores go to 0 and rounds restart. Players, code, and link are kept.',
+  'Yes, reset',function(){manageCall({action:'startOver',code:g.code,pin:MANAGE_PIN});});}
+function manageDelete(i){var g=MY_GAMES[i];
+ openConfirm('Delete '+g.title+' ('+g.code+')?','This permanently deletes the game. The share link will stop working.',
+  'Yes, delete game',function(){manageCall({action:'deleteGame',code:g.code,pin:MANAGE_PIN});});}
+function manageRemove(i,j){var g=MY_GAMES[i],name=g.players[j];
+ openConfirm('Remove '+name+'?','They will be taken out of '+g.title+'.',
+  'Yes, remove '+name,function(){manageCall({action:'removePlayer',code:g.code,pin:MANAGE_PIN,target:name});});}
+/* ---- Rendering: static skeleton, text-node updates only.
+   The caption textarea is NEVER rebuilt, so typing/focus/draft survive polling. ---- */
+function show(id,on){$(id).classList.toggle('hidden',!on);}
+function updateTimer(){
+ var bar=$('timerBar');
+ if(!DEADLINE||!STATE){bar.classList.add('hidden');return;}
+ var left=Math.round((DEADLINE-(Date.now()+CLOCK_SKEW))/1000);
+ if(left<0)left=0;
+ var label=STATE.phase==='caption'?'Time to caption: ':STATE.phase==='vote'?'Time to vote: ':'Next round in: ';
+ bar.textContent=label+Math.floor(left/60)+':'+('0'+(left%60)).slice(-2);
+ bar.classList.remove('hidden');
+ if(left===0)refresh();
 }
-(function(){var q=new URLSearchParams(location.search);
+function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host);
+ DEADLINE=s.deadline||null;
+ if(s.serverNow)CLOCK_SKEW=s.serverNow-Date.now();
+ $('gTitle').textContent=s.title;$('gCode').textContent=s.code;
+ $('youBar').innerHTML='You are '+esc(ME)+(isHost?' <span class="hostNote">(host — and a player! The game runs itself.)</span>':'');
+ var inGame=s.players.indexOf(ME)>=0;
+ if(s.removed||!inGame){
+  show('removedCard',true);show('lobbyCard',false);show('roundCard',false);show('queueCard',false);
+  $('removedTitle').textContent=s.removed?'You were removed from this game':'You are not in this game yet';
+  $('removedText').textContent=s.removed
+   ?'Hi '+ME+' — the host ('+s.host+') removed you. If that was a mistake, ask the host to start the game over, then rejoin.'
+   :'Hi '+ME+' — tap below to join as '+ME+'.';
+  show('rejoinBtn',!s.removed);
+ }else{
+  show('removedCard',false);show('queueCard',true);
+  var lobby=s.phase==='lobby';
+  show('lobbyCard',lobby);show('roundCard',!lobby);
+  if(lobby){
+   $('lobbyInfo').textContent='Players: '+s.players.join(', ')+' · Host: '+s.host+' · Theme: '+s.themeLabel+' · '+s.settings.totalRounds+' rounds'+(s.status==='closed'?' · CLOSED':'');
+   show('lobbyHost',isHost);show('lobbyWait',!isHost);
+   $('lobbyWait').textContent='Waiting for '+s.host+' to start…';
+  }else{
+   $('roundTitle').textContent='Round '+s.roundNum+' of '+s.settings.totalRounds+' · '+s.themeLabel+(s.status==='closed'?' · CLOSED':'');
+   var pb=$('promptBox');pb.style.background=s.themeColor||'#fef3c7';
+   $('promptIcon').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+iconFor(s.prompt,s.themeIcon)+'</svg>';
+   $('promptText').textContent=s.prompt||'';
+   var ct=$('customTag');
+   if(s.customAuthor){ct.textContent='Custom prompt by '+s.customAuthor+' (+25 bonus)';ct.classList.remove('hidden');}
+   else ct.classList.add('hidden');
+   var ph=$('roundPhoto');
+   if(s.photo){if(ph.getAttribute('src')!==s.photo)ph.src=s.photo;ph.classList.remove('hidden');}
+   else ph.classList.add('hidden');
+   show('captionSection',s.phase==='caption');
+   show('voteSection',s.phase==='vote');
+   show('revealSection',s.phase==='reveal'||s.phase==='finished');
+   if(s.phase==='caption'){
+    $('capStatus').textContent='Captions in: '+(s.submitted.length?s.submitted.join(', '):'none yet')+' ('+s.submitted.length+' of '+s.players.length+'). Voting opens automatically when everyone is in.';
+    $('capLabel').textContent='Your caption, '+ME+':';
+    var mine=$('myCaptionShown');
+    if(s.myCaption){mine.textContent='Your caption: “'+s.myCaption+'” — you can replace it below.';mine.classList.remove('hidden');}
+    else mine.classList.add('hidden');
+    $('submitCapBtn').textContent=s.myCaption?'Replace my caption':'Submit caption';
+    show('hostVoteBtn',isHost);
+    if(LAST_ROUND!==s.roundNum){LAST_ROUND=s.roundNum;$('capText').value='';}
+   }
+   if(s.phase==='vote'){
+    $('voteStatus').textContent='Voted: '+(s.voted.length?s.voted.join(', '):'none yet')+'. Reveal opens automatically when everyone has voted.';
+    show('hostRevealBtn',isHost);
+    var sig='vote'+s.roundNum+JSON.stringify(s.captions)+s.myVote;
+    if(sig!==LAST_SIG){LAST_SIG=sig;
+     $('voteList').innerHTML=(s.captions||[]).map(function(c){
+      return '<button type="button" class="captionBtn'+(s.myVote===c.id?' picked':'')+'" onclick="vote(\''+c.id+'\')">“'+esc(c.text)+'”'+(s.myVote===c.id?' ✓ your vote':'')+'</button>';}).join('');}
+   }
+   if(s.phase==='reveal'||s.phase==='finished'){
+    var fin=s.phase==='finished'||s.roundNum>=s.settings.totalRounds;
+    $('revealTitle').textContent=fin?'Final reveal — game complete!':'The reveal!';
+    var sig2='reveal'+s.roundNum+JSON.stringify(s.captions);
+    if(sig2!==LAST_SIG){LAST_SIG=sig2;
+     $('revealList').innerHTML=(s.captions||[]).slice().sort(function(a,b){return b.votes-a.votes}).map(function(c){
+      return '<div class="prompt" style="margin:10px 0;background:#fef3c7"><span>“'+esc(c.text)+'”<br><span style="font-size:22px">— '+esc(c.author)+' · '+c.votes+' vote'+(c.votes===1?'':'s')+'</span></span></div>';}).join('');}
+    show('revealHost',isHost&&!fin);
+    show('revealWait',!fin&&(!isHost||s.settings.autoNext));
+    $('revealWait').textContent=s.settings.autoNext?'Next round starts automatically…':'Waiting for '+s.host+' to start the next round…';
+    if(fin)$('revealWait').textContent='Thanks for playing! Host can start the game over below.';
+    if(fin)$('revealWait').classList.remove('hidden');
+   }
+  }
+  // Custom prompt queue status
+  var roundsLeft=Math.max(0,s.settings.totalRounds-s.roundNum);
+  var due=s.roundNum>=s.settings.totalRounds-1&&s.phase!=='lobby';
+  $('queueStatus').textContent=
+   s.queueCount+' custom prompt'+(s.queueCount===1?'':'s')+' in line'+(s.myQueued?' (yours: '+s.myQueued+')':'')+
+   ' · Rounds left after this one: '+roundsLeft+
+   (due?' · Custom prompts are DUE now — queue yours before the last round!':'');
+ }
+ // More / leaderboard / host
+ $('moreInfo').textContent='Players: '+s.players.join(', ')+' · Host: '+s.host+' · You: '+ME+' · Code: '+s.code+' · Status: '+s.status;
+ var rows=Object.keys(s.scores).map(function(k){return[k,s.scores[k]]}).sort(function(a,b){return b[1]-a[1]});
+ $('leaderboardBox').innerHTML='<h2>Leaderboard</h2><table>'+rows.map(function(r,i){
+  return '<tr><td>'+(i+1)+'. '+esc(r[0])+'</td><td><b>'+r[1]+'</b></td></tr>';}).join('')+'</table>';
+ show('hostControls',isHost);
+ if(isHost){
+  var hp=s.players.map(function(pl,i){
+   return '<div class="playerRow"><span class="nm">'+esc(pl)+'</span>'+
+    (pl===s.host?'<span class="hostTag">Host</span>'
+     :'<button type="button" class="removeBtn" onclick="removePlayer('+i+')">Remove</button>')+'</div>';}).join('');
+  if($('hostPlayers').innerHTML!==hp)$('hostPlayers').innerHTML=hp;
+  if(document.activeElement!==$('sTheme'))$('sTheme').value=s.settings.theme;
+  if(document.activeElement!==$('sRounds'))$('sRounds').value=String(s.settings.totalRounds);
+  if(document.activeElement!==$('sTimer'))$('sTimer').value=String(s.settings.timerSec);
+  if(document.activeElement!==$('sAuto'))$('sAuto').checked=!!s.settings.autoNext;
+  $('statusBtn').textContent=s.status==='closed'?'Open game (allow joins)':'Close game (no new joins)';
+ }
+ updateTimer();
+}
+(function(){fillThemes($('cTheme'));fillThemes($('sTheme'));$('cTheme').value='mixed';
+ var q=new URLSearchParams(location.search);
  GAS=q.get('gas')||localStorage.getItem('cb_gas')||'';
- if(GAS){document.getElementById('gas').value=GAS;localStorage.setItem('cb_gas',GAS);document.getElementById('backendCard').classList.add('hidden');}
+ if(GAS){$('gas').value=GAS;localStorage.setItem('cb_gas',GAS);$('backendCard').classList.add('hidden');}
  var code=q.get('game')||'',name=localStorage.getItem('cb_name')||'';
- if(code)document.getElementById('pCode').value=code.toUpperCase();
- if(name){document.getElementById('pName').value=name;document.getElementById('cHost').value=name;}
- if(code&&name&&GAS){api({action:'join',code:code.toUpperCase(),player:name}).then(function(r){if(r.ok){enter(code,name);STATE=r;render();}else if(r.removed){toast(r.error);}}).catch(function(){});}
+ if(code)$('pCode').value=code.toUpperCase();
+ if(name){$('pName').value=name;$('cHost').value=name;}
+ if(code&&name&&GAS){api({action:'join',code:code.toUpperCase(),player:name}).then(function(r){
+  if(r.ok){enter(code,name);STATE=r;render();}else if(r.removed){toast(r.error);}}).catch(function(){});}
 })();
 </script></body></html>
