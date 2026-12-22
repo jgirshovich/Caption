@@ -52,6 +52,22 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
 .gameRow{border:3px solid #f59e0b;border-radius:16px;padding:14px;margin:12px 0;background:#fffbeb}
 .statusPill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:18px;font-weight:800}
 .statusOpen{background:#dcfce7;border:2px solid #16a34a}.statusClosed{background:#fee2e2;border:2px solid #b91c1c}
+.waitingCard{background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;border-radius:18px;padding:22px;margin:16px 0;text-align:center}
+.waitingCard .big{font-size:34px}
+.waitingCard .myCap{background:rgba(255,255,255,.18);border-radius:14px;padding:14px;font-size:26px;font-weight:700;margin:14px 0}
+.checklist{background:#fffbeb;border:3px solid #f59e0b;border-radius:16px;padding:14px 18px;margin:14px 0}
+.checklist h3{font-size:26px;margin:4px 0 10px}
+.checkRow{display:flex;gap:12px;align-items:center;font-size:25px;font-weight:700;padding:8px 0;border-bottom:1px solid #fde68a}
+.checkRow .mark{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+.mark.done{background:#16a34a;color:#fff}.mark.wait{background:#e5e7eb;color:#6b7280}
+.checkRow .st{margin-left:auto;font-size:20px;color:#4b5563;font-weight:600}
+#voteSection{background:linear-gradient(180deg,#fdf4ff,#ede9fe);border:4px solid #7c3aed;border-radius:18px;padding:18px;margin:16px 0}
+#voteSection .voteHead{font-size:38px;font-weight:900;color:#5b21b6;margin:4px 0}
+#voteList .captionBtn{font-size:27px;padding:22px;border-width:4px}
+.managerBtn{background:#7c3aed!important}
+.speedBox{background:#f0fdfa;border:3px solid #0f766e;border-radius:16px;padding:14px 18px;margin:14px 0}
+.speedBox label{font-size:22px}
+button.soundBtn{width:auto;margin:0;padding:12px 18px;min-height:56px;font-size:20px;background:#111827}
 </style></head><body><div class="wrap">
 <div class="banner"><h1>✦ Caption Battle ✦</h1>
 <p>Write the funniest caption. Vote for your favorite — not your own. Crown the Caption Queen or King!</p></div>
@@ -64,8 +80,15 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
   <label>Owner PIN (4 or more characters)</label><input id="cPin" inputmode="numeric" placeholder="Keep this safe">
   <label>Theme</label><select id="cTheme"></select>
   <label>How many rounds?</label><select id="cRounds"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
-  <label>Round timer</label><select id="cTimer"><option value="0" selected>No timer (relaxed)</option><option value="60">60 seconds to caption</option><option value="90">90 seconds to caption</option><option value="120">2 minutes to caption</option></select>
-  <label><input type="checkbox" id="cAuto" checked style="width:auto"> Auto-start next round after reveal (15 seconds)</label>
+  <div class="speedBox"><h2>Game speed (self-driving)</h2>
+  <label>Caption time</label><select id="cCaptionSec"><option value="0" selected>No timer (relaxed)</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select>
+  <label>Vote time</label><select id="cVoteSec"><option value="0">No timer</option><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
+  <label>Reveal pause before next round</label><select id="cRevealSec"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select>
+  <label><input type="checkbox" id="cAuto" checked style="width:auto"> Self-driving: auto-advance the game (master switch)</label>
+  <label><input type="checkbox" id="cAutoVote" checked style="width:auto"> Auto-open voting when all captions are in / time is up</label>
+  <label><input type="checkbox" id="cAutoReveal" checked style="width:auto"> Auto-reveal when all votes are in / time is up</label>
+  <label><input type="checkbox" id="cAutoNext" checked style="width:auto"> Auto-start next round after reveal</label>
+  <p class="muted">Turn self-driving off and the manager advances each step. A ding sounds when a timer finishes.</p></div>
   <button type="button" onclick="createGame()">Create my game</button>
  </div>
  <div class="card"><h2>Play — if someone gave you a code</h2>
@@ -93,6 +116,7 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
 
 <div id="game" class="hidden">
  <div class="topbar"><span class="t" id="gTitle"></span><span class="c" id="gCode"></span>
+  <button type="button" class="soundBtn" id="soundBtn" onclick="toggleSound()">Sound: On</button>
   <button type="button" class="secondary compact" onclick="copyShare(this)">Copy share link</button></div>
  <div class="youBar" id="youBar"></div>
 
@@ -120,20 +144,31 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
   <div class="prompt" id="promptBox"><span class="pIcon" id="promptIcon"></span><span><span id="promptText"></span><br><span class="customTag hidden" id="customTag"></span></span></div>
 
   <div id="captionSection" class="hidden">
-   <p id="capStatus"></p>
-   <p class="big hidden" id="myCaptionShown"></p>
-   <div class="capLabel" id="capLabel">Your caption</div>
-   <textarea id="capText" rows="3" maxlength="180" autocomplete="off" placeholder="Tap here and type your funniest caption…"></textarea>
-   <p class="muted">Take your time — this box is never redrawn while you type.</p>
-   <button type="button" id="submitCapBtn" onclick="submitCaption()">Submit caption</button>
-   <button type="button" class="ghost hidden" id="hostVoteBtn" onclick="advance()">Host: start voting now (skip waiting)</button>
+   <div id="capInputBox">
+    <div class="capLabel" id="capLabel">Your caption</div>
+    <textarea id="capText" rows="3" maxlength="180" autocomplete="off" placeholder="Tap here and type your funniest caption…"></textarea>
+    <p class="muted">Take your time — this box is never redrawn while you type. Other captions stay hidden until voting.</p>
+    <button type="button" id="submitCapBtn" onclick="submitCaption()">Submit caption</button>
+   </div>
+   <div class="waitingCard hidden" id="waitingCard">
+    <div class="big">Waiting for captions to vote…</div>
+    <div class="myCap" id="myCaptionShown"></div>
+    <p id="waitingText" style="font-size:23px;font-weight:700"></p>
+    <button type="button" class="ghost" onclick="editCaption()">Edit my caption</button>
+   </div>
+   <div class="checklist"><h3>Who has submitted a caption?</h3><div id="capChecklist"></div></div>
+   <button type="button" class="managerBtn hidden" id="hostVoteBtn" onclick="advance()">Manager: reveal captions &amp; start voting</button>
+   <p class="big hidden" id="capManagerWait"></p>
   </div>
 
   <div id="voteSection" class="hidden">
-   <p class="big">Vote for the funniest — not your own!</p>
+   <p class="voteHead">🗳 Vote now!</p>
+   <p class="big">Tap the funniest caption — not your own!</p>
    <p id="voteStatus"></p>
    <div id="voteList"></div>
-   <button type="button" class="ghost hidden" id="hostRevealBtn" onclick="advance()">Host: reveal now (skip waiting)</button>
+   <div class="checklist"><h3>Who has voted?</h3><div id="voteChecklist"></div></div>
+   <button type="button" class="managerBtn hidden" id="hostRevealBtn" onclick="advance()">Manager: close voting &amp; reveal</button>
+   <p class="big hidden" id="voteManagerWait"></p>
   </div>
 
   <div id="revealSection" class="hidden">
@@ -141,7 +176,7 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
    <div id="revealList"></div>
    <p class="big hidden" id="revealWait"></p>
    <div id="revealHost" class="hidden">
-    <button type="button" id="nextRoundBtn" onclick="startRound()">Next round</button>
+    <button type="button" class="managerBtn" id="nextRoundBtn" onclick="advance()">Manager: start next round</button>
     <label>Or next round with your own photo</label><input type="file" accept="image/*" onchange="photoRound(this)">
    </div>
   </div>
@@ -167,9 +202,16 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
    <div id="hostPlayers"></div>
    <label>Theme</label><select id="sTheme"></select>
    <label>Total rounds</label><select id="sRounds"><option>3</option><option>5</option><option>7</option><option>10</option></select>
-   <label>Round timer</label><select id="sTimer"><option value="0">No timer (relaxed)</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select>
-   <label><input type="checkbox" id="sAuto" style="width:auto"> Auto-start next round after reveal</label>
-   <button type="button" class="ghost" onclick="saveSettings()">Save settings</button>
+   <div class="speedBox"><h2>Game speed</h2>
+   <label>Caption time</label><select id="sCaptionSec"><option value="0">No timer</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select>
+   <label>Vote time</label><select id="sVoteSec"><option value="0">No timer</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
+   <label>Reveal pause</label><select id="sRevealSec"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select>
+   <label><input type="checkbox" id="sAuto" style="width:auto"> Self-driving master switch</label>
+   <label><input type="checkbox" id="sAutoVote" style="width:auto"> Auto-open voting</label>
+   <label><input type="checkbox" id="sAutoReveal" style="width:auto"> Auto-reveal</label>
+   <label><input type="checkbox" id="sAutoNext" style="width:auto"> Auto-start next round</label>
+   <p class="muted">Self-driving off = manager advances each step after the ding. Changes apply to the next phase/round.</p>
+   <button type="button" class="ghost" onclick="saveSettings()">Save speed &amp; settings</button></div>
    <button type="button" class="ghost" id="statusBtn" onclick="toggleStatus()"></button>
    <button type="button" class="danger" onclick="startOver()">Start game over (reset scores)</button>
   </div>
@@ -188,6 +230,8 @@ button.smallBtn{width:auto;margin:4px;padding:12px 16px;min-height:56px;font-siz
 </div>
 <script>
 var GAS='',CODE='',ME='',STATE=null,poll=null,tick=null,MANAGE_PIN='',MY_GAMES=[],LAST_SIG='',LAST_ROUND=-1,DEADLINE=null,CLOCK_SKEW=0;
+var EDITING_CAP=false,PREV_PHASE='',PREV_ALL_VOTED=false,DING_KEY='',ZERO_REFRESH=0;
+var SOUND_ON=localStorage.getItem('cb_sound')!=='off',AUDIO_CTX=null;
 var THEME_LIST=[['mixed','Mixed bag (a little of everything)'],['family','Family'],['teen','Teen'],['adult','Adult (tasteful)'],['personal','Personal interactions'],['roleplay','Role playing'],['school','School'],['college','College'],['adultlife','Adult life'],['cooking','Cooking'],['bodily','Bodily functions (tasteful)'],['lifeskills','Life skills'],['cats','Cats & pets'],['shopping','Shopping'],['social','Social media'],['pop','Pop star concert'],['magical','Magical kingdom']];
 var ICONS={
 cat:'<circle cx="12" cy="13" r="6"/><path d="M7 9 L5 4 L10 7 M17 9 L19 4 L14 7 M9 13 h.1 M15 13 h.1 M10 17 q2 1.5 4 0"/>',
@@ -220,6 +264,24 @@ function iconFor(prompt,themeIcon){
 function $(id){return document.getElementById(id);}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},4500);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+/* ---- Sound: ding (timer done) + bing (all voted / phase move). Unlocked by first tap/key. ---- */
+function unlockAudio(){try{
+ if(!AUDIO_CTX){var AC=window.AudioContext||window.webkitAudioContext;if(AC)AUDIO_CTX=new AC();}
+ if(AUDIO_CTX&&AUDIO_CTX.state==='suspended')AUDIO_CTX.resume();
+}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio);
+document.addEventListener('keydown',unlockAudio);
+function tone(freq,delay,dur){if(!SOUND_ON)return;unlockAudio();if(!AUDIO_CTX)return;
+ var t=AUDIO_CTX.currentTime+(delay||0),o=AUDIO_CTX.createOscillator(),g=AUDIO_CTX.createGain();
+ o.type='sine';o.frequency.value=freq;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.5));
+ o.connect(g);g.connect(AUDIO_CTX.destination);o.start(t);o.stop(t+(dur||0.5)+0.05);}
+function playDing(){tone(880,0,0.6);tone(1318,0.12,0.7);}
+function playBing(){tone(1046,0,0.35);tone(1568,0.16,0.55);}
+function toggleSound(){SOUND_ON=!SOUND_ON;localStorage.setItem('cb_sound',SOUND_ON?'on':'off');
+ $('soundBtn').textContent='Sound: '+(SOUND_ON?'On':'Off');
+ if(SOUND_ON)playBing();toast('Sound '+(SOUND_ON?'on — ding means time is up':'off'));}
 function api(p){if(!GAS){toast('Paste your backend /exec link in Connect first.');return Promise.reject(new Error('no gas'));}
  return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(p)}).then(function(r){return r.json()});}
 function saveGas(){GAS=$('gas').value.trim();localStorage.setItem('cb_gas',GAS);toast('Connection saved.');}
@@ -244,7 +306,10 @@ function enter(code,name){CODE=code.toUpperCase();ME=name;localStorage.setItem('
  if(tick)clearInterval(tick);tick=setInterval(updateTimer,1000);}
 function createGame(){saveGasSilent();
  api({action:'createGame',title:val('cTitle'),host:val('cHost'),pin:val('cPin'),
-  theme:$('cTheme').value,totalRounds:$('cRounds').value,timerSec:$('cTimer').value,autoNext:$('cAuto').checked})
+  theme:$('cTheme').value,totalRounds:$('cRounds').value,
+  captionSec:$('cCaptionSec').value,voteSec:$('cVoteSec').value,revealSec:$('cRevealSec').value,
+  autoAdvance:$('cAuto').checked,autoToVote:$('cAutoVote').checked,
+  autoToReveal:$('cAutoReveal').checked,autoNext:$('cAutoNext').checked})
  .then(function(r){if(!r.ok)return toast(r.error);enter(r.code,val('cHost'));toast('Game created! Code: '+r.code);})
  .catch(function(){toast('Could not reach the backend. Check the /exec link.')});}
 function joinGame(){saveGasSilent();var code=val('pCode').toUpperCase(),name=val('pName');
@@ -276,8 +341,11 @@ function backHome(){if(poll)clearInterval(poll);if(tick)clearInterval(tick);poll
 function rejoin(){api({action:'join',code:CODE,player:ME}).then(function(r){
  if(!r.ok)return toast(r.error);STATE=r;render();toast('You are back in the game!');})
  .catch(function(){toast('Network hiccup — try again.')});}
-function submitCaption(){var t=$('capText').value.trim();if(!t)return toast('Write a caption first.');
- act({action:'submitCaption',text:t},'Caption submitted! Voting opens automatically when everyone is in.');}
+function submitCaption(){unlockAudio();var t=$('capText').value.trim();if(!t)return toast('Write a caption first.');
+ EDITING_CAP=false;
+ act({action:'submitCaption',text:t},'Caption submitted!');}
+function editCaption(){EDITING_CAP=true;if(STATE&&STATE.myCaption)$('capText').value=STATE.myCaption;render();
+ setTimeout(function(){$('capText').focus();},50);}
 function vote(id){act({action:'vote',captionId:id});}
 function startRound(photo){act({action:'startRound',photo:photo||null});}
 function advance(){act({action:'advance'});}
@@ -296,7 +364,9 @@ function queuePrompt(){
 function addPrompt(){var pin=prompt('Owner PIN:');if(!pin)return;var pr=prompt('New prompt for the pool:');if(!pr)return;
  api({action:'addPrompt',code:CODE,pin:pin,prompt:pr}).then(function(r){toast(r.ok?'Prompt added to pool!':r.error);refresh();});}
 function saveSettings(){act({action:'updateSettings',theme:$('sTheme').value,totalRounds:$('sRounds').value,
- timerSec:$('sTimer').value,autoNext:$('sAuto').checked});}
+ captionSec:$('sCaptionSec').value,voteSec:$('sVoteSec').value,revealSec:$('sRevealSec').value,
+ autoAdvance:$('sAuto').checked,autoToVote:$('sAutoVote').checked,
+ autoToReveal:$('sAutoReveal').checked,autoNext:$('sAutoNext').checked});}
 function toggleStatus(){if(!STATE)return;
  act({action:'setStatus',status:STATE.status==='closed'?'open':'closed'});}
 /* ---- Manage my games ---- */
@@ -339,19 +409,41 @@ function manageRemove(i,j){var g=MY_GAMES[i],name=g.players[j];
 /* ---- Rendering: static skeleton, text-node updates only.
    The caption textarea is NEVER rebuilt, so typing/focus/draft survive polling. ---- */
 function show(id,on){$(id).classList.toggle('hidden',!on);}
+function checklist(el,players,doneList,doneWord,waitWord){
+ var sig=players.join('|')+'#'+doneList.join('|');
+ if(el.getAttribute('data-sig')===sig)return;el.setAttribute('data-sig',sig);
+ el.innerHTML=players.map(function(pl){
+  var done=doneList.indexOf(pl)>=0;
+  return '<div class="checkRow"><span class="mark '+(done?'done':'wait')+'">'+(done?'✓':'…')+'</span><span>'+esc(pl)+'</span><span class="st">'+(done?doneWord:waitWord)+'</span></div>';
+ }).join('');}
+function autoOn(phase){if(!STATE||!STATE.settings)return true;var st=STATE.settings;
+ if(!st.autoAdvance)return false;
+ if(phase==='vote')return !!st.autoToVote;
+ if(phase==='reveal')return !!st.autoToReveal;
+ if(phase==='next')return !!st.autoNext;return true;}
 function updateTimer(){
  var bar=$('timerBar');
  if(!DEADLINE||!STATE){bar.classList.add('hidden');return;}
  var left=Math.round((DEADLINE-(Date.now()+CLOCK_SKEW))/1000);
- if(left<0)left=0;
  var label=STATE.phase==='caption'?'Time to caption: ':STATE.phase==='vote'?'Time to vote: ':'Next round in: ';
+ if(left<=0){
+  var key=STATE.roundNum+':'+STATE.phase+':'+DEADLINE;
+  bar.textContent=STATE.phase==='reveal'?'⏰ Ding! Time to start the next round.':'⏰ Ding! Time is up — manager can advance now.';
+  bar.classList.remove('hidden');
+  if(DING_KEY!==key){DING_KEY=key;playDing();}
+  if(Date.now()-ZERO_REFRESH>4000){ZERO_REFRESH=Date.now();refresh();}
+  return;
+ }
  bar.textContent=label+Math.floor(left/60)+':'+('0'+(left%60)).slice(-2);
  bar.classList.remove('hidden');
- if(left===0)refresh();
 }
 function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host);
  DEADLINE=s.deadline||null;
  if(s.serverNow)CLOCK_SKEW=s.serverNow-Date.now();
+ $('soundBtn').textContent='Sound: '+(SOUND_ON?'On':'Off');
+ if(PREV_PHASE&&PREV_PHASE!==s.phase&&(s.phase==='vote'||s.phase==='reveal'))playBing();
+ if(s.allVoted&&!PREV_ALL_VOTED)playBing();
+ PREV_PHASE=s.phase;PREV_ALL_VOTED=!!s.allVoted;
  $('gTitle').textContent=s.title;$('gCode').textContent=s.code;
  $('youBar').innerHTML='You are '+esc(ME)+(isHost?' <span class="hostNote">(host — and a player! The game runs itself.)</span>':'');
  var inGame=s.players.indexOf(ME)>=0;
@@ -385,18 +477,34 @@ function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host);
    show('voteSection',s.phase==='vote');
    show('revealSection',s.phase==='reveal'||s.phase==='finished');
    if(s.phase==='caption'){
-    $('capStatus').textContent='Captions in: '+(s.submitted.length?s.submitted.join(', '):'none yet')+' ('+s.submitted.length+' of '+s.players.length+'). Voting opens automatically when everyone is in.';
+    if(LAST_ROUND!==s.roundNum){LAST_ROUND=s.roundNum;$('capText').value='';EDITING_CAP=false;}
+    var submittedMine=!!s.myCaption&&!EDITING_CAP;
+    show('capInputBox',!submittedMine);
+    show('waitingCard',submittedMine);
+    if(submittedMine){
+     $('myCaptionShown').textContent='Your caption: “'+s.myCaption+'”';
+     $('waitingText').textContent=s.allSubmitted
+       ?(autoOn('vote')?'Everyone is in — voting is opening!':'Everyone is in! Waiting for '+s.host+' to reveal captions and start voting.')
+       :'Waiting for '+(s.players.length-s.submitted.length)+' more caption'+((s.players.length-s.submitted.length)===1?'':'s')+'. Other captions stay hidden until voting.';
+    }
     $('capLabel').textContent='Your caption, '+ME+':';
-    var mine=$('myCaptionShown');
-    if(s.myCaption){mine.textContent='Your caption: “'+s.myCaption+'” — you can replace it below.';mine.classList.remove('hidden');}
-    else mine.classList.add('hidden');
     $('submitCapBtn').textContent=s.myCaption?'Replace my caption':'Submit caption';
-    show('hostVoteBtn',isHost);
-    if(LAST_ROUND!==s.roundNum){LAST_ROUND=s.roundNum;$('capText').value='';}
+    checklist($('capChecklist'),s.players,s.submitted,'submitted ✓','still writing…');
+    show('hostVoteBtn',isHost&&s.submitted.length>=1);
+    var mw=$('capManagerWait');
+    var needManager=s.allSubmitted&&!autoOn('vote')||s.timerDone&&!autoOn('vote');
+    show('capManagerWait',!isHost&&needManager);
+    if(needManager)mw.textContent='Waiting for '+s.host+' (manager) to reveal captions and start voting…';
    }
    if(s.phase==='vote'){
-    $('voteStatus').textContent='Voted: '+(s.voted.length?s.voted.join(', '):'none yet')+'. Reveal opens automatically when everyone has voted.';
+    $('voteStatus').textContent=s.myVote?'✓ You voted! '+(s.allVoted?(autoOn('reveal')?'Everyone voted — reveal opening!':'Everyone voted! Waiting for '+s.host+' to close voting.'):'Waiting for the rest…')
+      :'Tap a caption below to vote.';
+    checklist($('voteChecklist'),s.players,s.voted,'voted ✓','not yet');
     show('hostRevealBtn',isHost);
+    var vw=$('voteManagerWait');
+    var needMgr=(s.allVoted||s.timerDone)&&!autoOn('reveal');
+    show('voteManagerWait',!isHost&&needMgr);
+    if(needMgr)vw.textContent='Waiting for '+s.host+' (manager) to close voting and reveal…';
     var sig='vote'+s.roundNum+JSON.stringify(s.captions)+s.myVote;
     if(sig!==LAST_SIG){LAST_SIG=sig;
      $('voteList').innerHTML=(s.captions||[]).map(function(c){
@@ -410,8 +518,8 @@ function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host);
      $('revealList').innerHTML=(s.captions||[]).slice().sort(function(a,b){return b.votes-a.votes}).map(function(c){
       return '<div class="prompt" style="margin:10px 0;background:#fef3c7"><span>“'+esc(c.text)+'”<br><span style="font-size:22px">— '+esc(c.author)+' · '+c.votes+' vote'+(c.votes===1?'':'s')+'</span></span></div>';}).join('');}
     show('revealHost',isHost&&!fin);
-    show('revealWait',!fin&&(!isHost||s.settings.autoNext));
-    $('revealWait').textContent=s.settings.autoNext?'Next round starts automatically…':'Waiting for '+s.host+' to start the next round…';
+    show('revealWait',!fin&&!isHost);
+    $('revealWait').textContent=autoOn('next')?'Next round starts automatically in '+(s.settings.revealSec||15)+' seconds…':'Waiting for '+s.host+' (manager) to start the next round…';
     if(fin)$('revealWait').textContent='Thanks for playing! Host can start the game over below.';
     if(fin)$('revealWait').classList.remove('hidden');
    }
@@ -438,8 +546,13 @@ function render(){if(!STATE)return;var s=STATE,isHost=(ME===s.host);
   if($('hostPlayers').innerHTML!==hp)$('hostPlayers').innerHTML=hp;
   if(document.activeElement!==$('sTheme'))$('sTheme').value=s.settings.theme;
   if(document.activeElement!==$('sRounds'))$('sRounds').value=String(s.settings.totalRounds);
-  if(document.activeElement!==$('sTimer'))$('sTimer').value=String(s.settings.timerSec);
-  if(document.activeElement!==$('sAuto'))$('sAuto').checked=!!s.settings.autoNext;
+  if(document.activeElement!==$('sCaptionSec'))$('sCaptionSec').value=String(s.settings.captionSec||0);
+  if(document.activeElement!==$('sVoteSec'))$('sVoteSec').value=String(s.settings.voteSec==null?30:s.settings.voteSec);
+  if(document.activeElement!==$('sRevealSec'))$('sRevealSec').value=String(s.settings.revealSec||15);
+  if(document.activeElement!==$('sAuto'))$('sAuto').checked=s.settings.autoAdvance!==false;
+  if(document.activeElement!==$('sAutoVote'))$('sAutoVote').checked=s.settings.autoToVote!==false;
+  if(document.activeElement!==$('sAutoReveal'))$('sAutoReveal').checked=s.settings.autoToReveal!==false;
+  if(document.activeElement!==$('sAutoNext'))$('sAutoNext').checked=!!s.settings.autoNext;
   $('statusBtn').textContent=s.status==='closed'?'Open game (allow joins)':'Close game (no new joins)';
  }
  updateTimer();
